@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI INSTRUCTIONS: FILL THIS ARRAY WITH 30 QUESTIONS
+    // Explanation MUST be in Egyptian Arabic + English Terms + [Page No]
+    // ==========================================
+    const quizTitle = "Lymphatic System Histology (L3 NMU)"; 
+
+    const mcqQuestions = [
+        {
+            question: "Which of the following is considered a Primary Lymphatic Organ?",
+            options: ["Spleen", "Lymph Node", "Bone Marrow", "Tonsils"],
+            correct: 2,
+            explanation: "بص يا دكتور، الـ Primary lymphatic organs هما حاجتين بس: الـ Bone marrow والـ Thymus. الباقي زي الـ Spleen والـ Tonsils دول Secondary. [cite: 34, 35]"
+        },
+        {
+            question: "The structural and functional unit of the lymphoid tissue is best described as:",
+            options: ["Lymph Node", "Lymphatic Follicle", "Thymus Gland", "Spleen"],
+            correct: 1,
+            explanation: "الـ Lymphatic Follicle (أو الـ Nodule) هي الوحدة البنائية والوظيفية (structural and functional unit) للـ lymphoid tissue. [cite: 43]"
+        },
+        {
+            question: "Histologically, a Primary Lymphatic Follicle differs from a Secondary one by the absence of:",
+            options: ["B-lymphocytes", "Germinal Center", "Reticular fibers", "Macrophages"],
+            correct: 1,
+            explanation: "الفرق الجوهري إن الـ Primary follicle مفيهاش Germinal center، لكن الـ Secondary بيبقى فيها Germinal center نتيجة التعرض لـ Antigen. [cite: 71]"
+        },
+        {
+            question: "Which cell type is NOT primarily phagocytic but facilitates antibody production by B-lymphocytes within the nodule?",
+            options: ["Macrophages", "T-lymphocytes", "Dendritic Reticular Cells", "Plasma Cells"],
+            correct: 2,
+            explanation: "الـ Dendritic reticular cells دي مش Phagocytic (non phagocytic)، بس وظيفتها إنها بتساعد الـ B-lymphocytes عشان تطلع Antibodies. [cite: 62]"
+        },
+        {
+            question: "The 'Pale' appearance of the Germinal Center in a secondary follicle is due to:",
+            options: ["Accumulation of small B-lymphocytes with dark nuclei", "Presence of activated medium-sized lymphocytes with pale nuclei", "Absence of cells in the center", "High concentration of collagen fibers"],
+            correct: 1,
+            explanation: "الـ Germinal center بيبقى لونه باهت (Pale) عشان فيه activated medium-sized lymphocytes ودي الـ nuclei بتاعتها بتبقى Pale، عكس الـ peripheral zone اللي فيها dark small lymphocytes. [cite: 72]"
+        },
+        {
+            question: "In the Lymph Node Stroma, the Capsule is composed of:",
+            options: ["Loose connective tissue", "Dense connective tissue fibers", "Reticular fibers only", "Adipose tissue"],
+            correct: 1,
+            explanation: "الـ Capsule بتاعة الـ Lymph node معمولة من Dense C.T fibers وبتبقى مخرومة بـ afferent lymphatics. [cite: 83, 84]"
+        },
+        {
+            question: "Regarding the Lymph Node Trabeculae, which statement is correct?",
+            options: ["They are absent in the medulla", "They are irregular in the cortex", "They branch and anastomose in the medulla", "They arise from the hilum only"],
+            correct: 2,
+            explanation: "الـ Trabeculae في الـ Medulla بتتشعب وتتحد مع بعض (branch and anastomose) عشان تقسمها لـ Irregular areas. [cite: 90]"
+        },
+        {
+            question: "The Thymus Dependent Zone (Paracortex) is located:",
+            options: ["In the center of the medulla", "Between the cortex and medulla", "Under the capsule immediately", "Inside the lymphatic follicles"],
+            correct: 1,
+            explanation: "الـ Paracortex أو الـ Thymus Dependent Zone دي المنطقة اللي بين الـ Cortex والـ Medulla وبتبقى مليانة T-lymphocytes. [cite: 117, 118]"
+        },
+        {
+            question: "Medullary Cords in the lymph node are structurally similar to cortical follicles but richer in:",
+            options: ["T-lymphocytes", "Plasma cells and Plasmablasts", "Dendritic cells", "Reticular fibers"],
+            correct: 1,
+            explanation: "الـ Medullary cords شبه الـ follicles بس فيها Plasmablasts و Plasma cells أكتر بكتير. [cite: 116]"
+        },
+        {
+            question: "Lymph sinuses are lined by:",
+            options: ["Endothelium with a thick basement membrane", "Endothelium without a basement membrane", "Simple columnar epithelium", "Stratified squamous epithelium"],
+            correct: 1,
+            explanation: "الـ Lymph sinuses متبطنة بـ Endothelium بس ملهوش Basement membrane (without basement membrane) عشان يسهل حركة الخلايا. [cite: 135]"
+        },
+        {
+            question: "Which of the following represents the correct flow of lymph through a lymph node?",
+            options: ["Efferent -> Subcapsular Sinus -> Cortex", "Afferent -> Subcapsular Sinus -> Cortex/Medulla -> Efferent", "Hilum -> Cortex -> Capsule", "Medullary Sinus -> Cortical Sinus -> Afferent"],
+            correct: 1,
+            explanation: "الليمف بيدخل من الـ Afferent lymphatics اللي بتخترق الكبسولة، يصب في الـ Subcapsular sinus وبعدين يعدي جوا الـ Node لحد ما يخرج من الـ Efferent. [cite: 139, 140]"
+        },
+        {
+            question: "The Palatine Tonsils are covered by which type of epithelium?",
+            options: ["Simple columnar ciliated", "Stratified squamous keratinized", "Stratified squamous non-keratinized", "Pseudo-stratified columnar ciliated"],
+            correct: 2,
+            explanation: "الـ Palatine tonsils متغطية بـ Stratified squamous epithelium بس Non-keratinized، وهو اللي بيعمل الـ Crypts. [cite: 185]"
+        },
+        {
+            question: "Deep invaginations of the epithelium into the tonsillar tissue are known as:",
+            options: ["Trabeculae", "Crypts", "Villi", "Septa"],
+            correct: 1,
+            explanation: "الـ Epithelium لما بيغرس جوا الـ Lymphatic tissue بيعمل حاجة اسمها Tonsillar Crypts (Primary & Secondary). [cite: 186]"
+        },
+        {
+            question: "The Pharyngeal Tonsil (Adenoid) is distinguished histologically by:",
+            options: ["Presence of deep crypts", "Coverage by pseudo-stratified columnar ciliated epithelium", "Location at the root of the tongue", "Lack of lymphocytes"],
+            correct: 1,
+            explanation: "الـ Adenoid أو Pharyngeal tonsil بتتميز إنها متغطية بـ Pseudo-stratified columnar ciliated epithelium وده بيعمل folds مش crypts عميقة زي الـ Palatine. [cite: 216]"
+        },
+        {
+            question: "Lingual Tonsils are located at:",
+            options: ["Roof of the nasopharynx", "Oropharynx lateral walls", "Root of the tongue", "Posterior pharyngeal wall"],
+            correct: 2,
+            explanation: "الـ Lingual tonsils دي تجمعات صغيرة من الـ Lymphatic tissue موجودة عند جذور اللسان (Root of tongue). [cite: 171]"
+        },
+        {
+            question: "A key structural difference between Lingual and Palatine tonsils is:",
+            options: ["Lingual tonsils have no capsule", "Lingual tonsils have keratinized epithelium", "Palatine tonsils have no crypts", "Palatine tonsils are single masses"],
+            correct: 0,
+            explanation: "الـ Lingual tonsils تركيبها شبه الـ Palatine بالظبط بس الفرق إنها ملهاش كبسولة (Without capsule). [cite: 218]"
+        },
+        {
+            question: "Filtration of lymph in the lymph node is primarily performed by:",
+            options: ["B-lymphocytes in follicles", "T-lymphocytes in paracortex", "Macrophages lining the lymph sinuses", "Reticular fibers in the stroma"],
+            correct: 2,
+            explanation: "وظيفة فلترة الليمف (Filtration) بتقوم بيها الـ Macrophages اللي موجودة جوا الـ Lymph sinuses. [cite: 139, 142]"
+        },
+        {
+            question: "Humoral immunity within the lymph node is primarily the function of:",
+            options: ["T-lymphocytes", "B-lymphocytes", "Macrophages", "Dendritic cells"],
+            correct: 1,
+            explanation: "الـ Humoral immunity دي وظيفة الـ B-lymphocytes، أما الـ Cell-mediated فدي وظيفة الـ T-lymphocytes. [cite: 144]"
+        },
+        {
+            question: "The connective tissue capsule of the Palatine tonsil separates it from:",
+            options: ["The oral cavity", "The muscular wall of the pharynx", "The nasal cavity", "The tongue muscles"],
+            correct: 1,
+            explanation: "الـ Capsule بتاعة الـ Palatine tonsil بتفصلها عن الـ Muscular wall of the pharynx. [cite: 201]"
+        },
+        {
+            question: "Which tonsil is a single mass located in the nasopharynx?",
+            options: ["Palatine Tonsil", "Lingual Tonsil", "Pharyngeal Tonsil", "Tubal Tonsil"],
+            correct: 2,
+            explanation: "الـ Pharyngeal tonsil (Adenoid) هي اللي بتبقى كتلة واحدة (Single mass) وموجودة في الـ Nasopharynx. [cite: 168]"
+        },
+        {
+            question: "In a secondary follicle, the 'Mantle Zone' or peripheral dark area contains:",
+            options: ["Activated medium-sized lymphocytes", "Small B-lymphocytes", "Plasma cells only", "Macrophages only"],
+            correct: 1,
+            explanation: "المنطقة الغامقة اللي برا (Mantle zone) بيبقى فيها Small B-lymphocytes عشان الـ nuclei بتاعتها dark، عكس الـ Center الفاتح. [cite: 72]"
+        },
+        {
+            question: "Case Scenario: A child presents with difficulty breathing through the nose. Examination reveals enlarged tissue in the nasopharynx. The epithelium covering this tissue is likely:",
+            options: ["Stratified squamous non-keratinized", "Pseudo-stratified columnar ciliated", "Simple squamous", "Transitional epithelium"],
+            correct: 1,
+            explanation: "دي حالة تضخم في اللحمية (Adenoid/Pharyngeal tonsil) ومكانها في الـ Nasopharynx، يبقى الـ Epithelium بتاعها Respiratory type اللي هو Pseudo-stratified columnar ciliated. [cite: 216]"
+        },
+        {
+            question: "The reticular fibers in the lymph node stroma function to:",
+            options: ["Transport lymph", "Secrete antibodies", "Form a network holding parenchymal cells", "Filter bacteria"],
+            correct: 2,
+            explanation: "الـ Reticular fibers دي بتعمل شبكة (Network) بتمسك خلايا الـ Parenchyma في مكانها. [cite: 93]"
+        },
+        {
+            question: "Afferent lymphatics penetrate which part of the lymph node?",
+            options: ["The Hilum", "The Capsule", "The Medulla", "The Trabeculae"],
+            correct: 1,
+            explanation: "الـ Afferent lymphatics بتخترق الـ Capsule، لكن الـ Efferent بيخرج من الـ Hilum. [cite: 85]"
+        },
+        {
+            question: "Diffuse lymphatic tissue in the tonsils is located:",
+            options: ["Inside the crypts", "Between the lymphatic nodules", "Within the capsule", "Covering the epithelium"],
+            correct: 1,
+            explanation: "الـ Diffuse lymphatic tissue بيبقى واخد المناطق اللي بين الـ Lymphatic nodules. [cite: 199]"
+        },
+        {
+            question: "The lymphatic nodules (follicles) in the lymph node are located in:",
+            options: ["The Cortex", "The Paracortex", "The Medulla", "The Sinuses"],
+            correct: 0,
+            explanation: "الـ Lymphatic follicles مكانها الأساسي في الـ Cortex بتاعة الـ Lymph node. [cite: 110]"
+        },
+        {
+            question: "Which cells are most abundant in the Paracortex?",
+            options: ["B-lymphocytes", "T-lymphocytes", "Plasma cells", "Macrophages"],
+            correct: 1,
+            explanation: "الـ Paracortex هي هي الـ Thymus Dependent Zone، فبالتالي الخلايا الأساسية فيها هي الـ T-lymphocytes. [cite: 117]"
+        },
+        {
+            question: "Trabeculae in the cortex of the lymph node divide it into:",
+            options: ["Irregular areas", "Cortical compartments", "Medullary cords", "Sinusoids"],
+            correct: 1,
+            explanation: "في الـ Cortex، الـ Trabeculae بتبقى منتظمة (Regular) وبتقسمها لـ Cortical compartments. [cite: 89]"
+        },
+        {
+            question: "The main function of the Tonsils is:",
+            options: ["Filtration of blood", "Storage of iron", "Formation of antibodies against ingested or inhaled antigens", "Digestion of lipids"],
+            correct: 2,
+            explanation: "وظيفة اللوز (Tonsils) إنها بتكون Antibodies ضد أي ميكروب يدخل مع الأكل أو الهوا (Ingested or inhaled). [cite: 223]"
+        },
+        {
+            question: "Structure X contains a central artery and is surrounded by a capsule. Based on the provided lecture, this description fits:",
+            options: ["Lymph Node", "Spleen", "Tonsil", "None of the above"],
+            correct: 3,
+            explanation: "خد بالك! المحاضرة دي شرحت الـ Lymph node والـ Tonsils بس. مفيش شرح تفصيلي للـ Spleen أو الـ Central artery في الملف ده، فالإجابة None of the above بناءً على الملف المرفق فقط."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
